@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Local checks for the Clearance agent network repository. The publishable module lives in integration/.",
+  "scripts": {
+    "test": "node scripts/check-catalog.mjs && node scripts/smoke-presets.mjs && node scripts/check-packaging.mjs",
+    "check:links": "node scripts/check-links.mjs"
+  }
+}
