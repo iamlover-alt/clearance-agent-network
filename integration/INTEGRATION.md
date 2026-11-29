@@ -24,9 +24,15 @@ const artifacts = runChain(ids, brief);
 const files = buildRepo(brief, ids, artifacts, "Integrate: bakery site");
 ```
 
-`integration/schema.json` is the request shape: `brief`, `agentIds` (1 to 8), optional `commit`. The schema cap is the console rule. `runChain` itself will accept a longer list and will skip an id that is not in the catalog.
+`integration/schema.json` is the request shape: `brief`, `agentIds` (1 to 8), optional `commit`. `runChain` validates that shape. It throws a `RunError` if the brief is empty, if `agentIds` is missing or longer than 8, or if an id is not in the catalog. Unknown ids are not skipped.
 
-`node example.mjs` runs the ship-a-site preset and prints each handoff plus the file paths.
+For a non-interactive preset run that writes the packaged folder:
+
+```bash
+node integration/run.mjs --preset site --brief brief.txt --out out/site-run
+```
+
+The CLI only writes files. It does not call vendors, publish, or deploy. `node example.mjs` still prints the ship-a-site handoffs without writing to disk.
 
 ## What comes back
 
@@ -39,16 +45,19 @@ Each artifact:
 | `sections` | Three blocks for a person. The third is always "Pass forward". |
 | `handoff` | The only sentence the next desk is allowed to treat as input |
 | `summary` | Section bodies joined. Safe to ignore |
+| `requiresConsent` | `true` when the desk is rights-sensitive |
 
-`files` is `{ path, content }[]`: a README, `workflow.json`, and `steps/NN-{id}.md`.
+`files` is `{ path, content }[]`: a README, `workflow.json`, and `steps/NN-{id}.md`. The manifest has no timestamps. When a rerun command is provided, the README includes it.
 
 ## Handoff rule
 
 The original brief is passed to every desk, clipped to 120 characters inside the template. The previous desk contributes only its `handoff` string, prefixed with its name. Sections are not forwarded. The first desk is told that nothing is upstream.
 
-There is no router. A handoff that says "stop" is still a string. The next id in `agentIds` still runs. Rights desks (`deepswap`, `eleven`, `did`, `cleanup`, `otter`) state the limit in the card. They do not return a boolean.
+If a desk's handoff, trimmed, is the single line `stop` (any case), the chain ends after that desk. Later ids do not run. A brief or sentence that merely contains the word "stop" does not end the chain.
 
-If `agent.id` has no template, `voice` falls back to the catalog blurb, the upstream line, and a generic handoff. All thirty current ids have a template.
+Rights-sensitive desks (`deepswap`, `eleven`, `did`, `cleanup`, `otter`, `sadtalker`, `kling`, `runway`) set `requiresConsent: true` on the artifact. The run still only writes the handoff. It does not block, and it does not act on anyone's behalf.
+
+If `agent.id` has no template, `voice` falls back to the catalog blurb, the upstream line, a generic handoff, and a "Pass forward" section. All thirty current ids have a template.
 
 ## Presets
 

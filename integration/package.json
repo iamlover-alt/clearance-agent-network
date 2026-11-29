@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": false,
   "type": "module",
-  "description": "Clearance agent network: ordered handoffs across thirty legal creative tools.",
+  "description": "Clearance agent network: ordered handoffs across thirty creative tools.",
   "main": "./index.mjs",
   "exports": {
     ".": "./index.mjs"
@@ -13,6 +13,8 @@
     "agents.mjs",
     "engine.mjs",
     "example.mjs",
-    "schema.json"
+    "run.mjs",
+    "schema.json",
+    "INTEGRATION.md"
   ]
 }

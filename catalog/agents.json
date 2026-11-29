@@ -7,7 +7,7 @@
     "url": "https://raphael.ai",
     "lane": "picture",
     "delivers": "Shot list and prompt deck",
-    "blurb": "Unlimited stills when a brief needs a look, not a login wall."
+    "blurb": "Stills when a brief needs a look. Check the vendor site for current access and limits."
   },
   {
     "n": 2,
@@ -47,7 +47,8 @@
     "url": "https://elevenlabs.io",
     "lane": "voice",
     "delivers": "Read direction",
-    "blurb": "A voice read in seconds. Use it on voices you have the right to use."
+    "blurb": "A voice read in seconds. Use it on voices you have the right to use.",
+    "requiresConsent": true
   },
   {
     "n": 6,
@@ -67,17 +68,19 @@
     "url": "https://runwayml.com",
     "lane": "motion",
     "delivers": "Shot sequence",
-    "blurb": "The video-generation desk. Gen-3 when the still has to move."
+    "blurb": "The video-generation desk. Gen-3 when the still has to move.",
+    "requiresConsent": true
   },
   {
     "n": 8,
     "id": "kling",
     "name": "Kling",
-    "host": "klingai.kuaishou.com",
-    "url": "https://klingai.kuaishou.com",
+    "host": "kling.ai",
+    "url": "https://kling.ai",
     "lane": "motion",
     "delivers": "Motion continuity",
-    "blurb": "Kuaishou’s smoother long take. Good when motion has to hold."
+    "blurb": "Kuaishou\u2019s smoother long take. Good when motion has to hold.",
+    "requiresConsent": true
   },
   {
     "n": 9,
@@ -87,17 +90,19 @@
     "url": "https://www.d-id.com",
     "lane": "motion",
     "delivers": "Presenter brief",
-    "blurb": "One still plus one clip becomes a talking presenter you commissioned."
+    "blurb": "One still plus one clip becomes a talking presenter you commissioned.",
+    "requiresConsent": true
   },
   {
     "n": 10,
     "id": "sadtalker",
     "name": "SadTalker",
-    "host": "sadtalker.ai",
-    "url": "https://sadtalker.ai",
+    "host": "github.com/OpenTalker/SadTalker",
+    "url": "https://github.com/OpenTalker/SadTalker",
     "lane": "motion",
     "delivers": "Portrait performance",
-    "blurb": "Turns a still portrait into a talking take."
+    "blurb": "Turns a still portrait into a talking take.",
+    "requiresConsent": true
   },
   {
     "n": 11,
@@ -107,7 +112,7 @@
     "url": "https://cursor.com",
     "lane": "code",
     "delivers": "Implementation notes",
-    "blurb": "The editor that writes with you. Daily quota covers a real pass."
+    "blurb": "The editor that writes with you. Check the vendor site for current access and limits."
   },
   {
     "n": 12,
@@ -207,7 +212,8 @@
     "url": "https://otter.ai",
     "lane": "voice",
     "delivers": "Transcript cuts",
-    "blurb": "Live meeting transcript. A few hundred free minutes a month."
+    "blurb": "Live meeting transcript. Check the vendor site for current access and limits.",
+    "requiresConsent": true
   },
   {
     "n": 22,
@@ -227,7 +233,7 @@
     "url": "https://poe.com",
     "lane": "words",
     "delivers": "Model bake-off",
-    "blurb": "One desk for the big models. Compare, don’t guess."
+    "blurb": "One desk for the big models. Compare, don\u2019t guess."
   },
   {
     "n": 24,
@@ -257,7 +263,8 @@
     "url": "https://cleanup.pictures",
     "lane": "picture",
     "delivers": "Erase list",
-    "blurb": "Paint over an object. It leaves."
+    "blurb": "Paint over an object. It leaves.",
+    "requiresConsent": true
   },
   {
     "n": 27,
@@ -267,14 +274,15 @@
     "url": "https://www.deepswap.ai",
     "lane": "picture",
     "delivers": "Consent gate",
-    "blurb": "Face replacement in a minute. Only with consent, and say so."
+    "blurb": "Face replacement in a minute. Only with consent, and say so.",
+    "requiresConsent": true
   },
   {
     "n": 28,
     "id": "musiio",
     "name": "Musiio",
-    "host": "musiio.com",
-    "url": "https://www.musiio.com",
+    "host": "soundcloud.com",
+    "url": "https://soundcloud.com",
     "lane": "sound",
     "delivers": "Tag sheet",
     "blurb": "Tags a track so a catalog can actually find it."
@@ -283,11 +291,11 @@
     "n": 29,
     "id": "jasper",
     "name": "Jasper",
-    "host": "jasper.ai/free",
-    "url": "https://www.jasper.ai/free",
+    "host": "jasper.ai",
+    "url": "https://www.jasper.ai",
     "lane": "words",
     "delivers": "Draft pass",
-    "blurb": "A writing desk with a free tier that covers a day’s drafts."
+    "blurb": "A writing desk. Check the vendor site for current access and limits."
   },
   {
     "n": 30,
