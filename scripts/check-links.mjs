@@ -51,6 +51,7 @@ function collectUrls() {
         "docs/CI.md",
         "integration/INTEGRATION.md",
         "integration/schema.json",
+        "integration/run-result.schema.json",
         "integration/package.json",
     ];
     for (const rel of extraFiles) {

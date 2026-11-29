@@ -15,6 +15,7 @@
     "example.mjs",
     "run.mjs",
     "schema.json",
+    "run-result.schema.json",
     "INTEGRATION.md"
   ]
 }

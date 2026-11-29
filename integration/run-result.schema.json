@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iamlover-alt/clearance-agent-network/blob/main/integration/run-result.schema.json",
+  "title": "ClearanceRunResult",
+  "description": "Proposed Gateway contract v1 for a Clearance preset run. This repository emits this shape; it does not wire runs through the Gateway.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "preset",
+    "status",
+    "steps",
+    "artifacts",
+    "started_at",
+    "finished_at",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "description": "Gateway contract version."
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preset": {
+      "type": ["string", "null"],
+      "description": "Preset id when --preset is used; null for an ad hoc --agents list."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "not_executed", "awaiting_approval", "blocked_consent", "failed"]
+    },
+    "steps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/step" }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/artifact" }
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp."
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp."
+    },
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1 },
+            "message": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_id", "status", "requires_consent", "consent_ref", "output_ref"],
+      "properties": {
+        "agent_id": { "type": "string", "minLength": 1 },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "not_executed", "awaiting_approval", "blocked_consent", "failed"]
+        },
+        "requires_consent": { "type": "boolean" },
+        "consent_ref": { "type": ["string", "null"] },
+        "output_ref": {
+          "type": ["string", "null"],
+          "description": "Path of the step file relative to --out, when written."
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path relative to --out."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

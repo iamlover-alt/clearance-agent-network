@@ -32,7 +32,11 @@ For a non-interactive preset run that writes the packaged folder:
 node integration/run.mjs --preset site --brief brief.txt --out out/site-run
 ```
 
-The CLI only writes files. It does not call vendors, publish, or deploy. `node example.mjs` still prints the ship-a-site handoffs without writing to disk.
+Stdout is exactly one JSON object (`schema_version: "1"`), defined in `run-result.schema.json`. That shape is the proposed Gateway contract v1. This repository is not wired to the Gateway. Logs go to stderr.
+
+Exit codes: `0` completed, `2` not_executed, `3` awaiting_approval, `4` blocked_consent, `1` failed. `not_executed` covers validation failures, unknown ids, and `--dry-run` (a plan with no artifacts). Rights-sensitive desks stay blocked until a grant is recorded in `--consent-file`. In this non-interactive CLI, a missing consent file is `blocked_consent`. A consent file with no record for the desk is `awaiting_approval`. A recorded denial is `blocked_consent`. Consent is never assumed.
+
+The CLI only writes local handoff files. It does not call vendors, publish, or deploy, and `--allow-network` / `--allow-training-data-writes` do not enable those actions here. `node example.mjs` still prints the ship-a-site handoffs without writing to disk.
 
 ## What comes back
 

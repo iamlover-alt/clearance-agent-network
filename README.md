@@ -25,7 +25,7 @@ A non-interactive preset run writes a packaged folder. It only writes handoffs; 
 node integration/run.mjs --preset site --brief brief.txt --out out/site-run
 ```
 
-`npm test` smokes the six presets. See [`docs/CI.md`](docs/CI.md).
+Stdout is one JSON object (`schema_version: "1"`, see [`integration/run-result.schema.json`](integration/run-result.schema.json)). That is the proposed Gateway contract v1; this repository does not wire runs through the Gateway. `npm test` smokes the six presets and the CLI statuses. See [`docs/CI.md`](docs/CI.md).
 
 ## Workflows
 
