@@ -2,7 +2,16 @@
 /**
  * Run buildRepo for each preset and assert the packaged run shape.
  */
+import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { dirname } from "node:path";
 import { PRESETS, buildRepo, runChain } from "../integration/index.mjs";
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+
 
 const BRIEF = "Audit smoke for automated preset runs.";
 const MESSAGE = "CI packaging check";
@@ -118,6 +127,67 @@ for (const preset of PRESETS) {
     if (stepFiles.length === preset.agents.length && paths.has(readmePath) && paths.has(manifestPath)) {
         ok(`${preset.id} README, workflow.json, and steps match the manifest`);
     }
+}
+
+
+const longBrief = "A one-page site for a neighborhood bakery that takes weekend orders.";
+try {
+    const artifacts = runChain(["perplexity"], longBrief);
+    const files = buildRepo(longBrief, ["perplexity"], artifacts, "slug check");
+    const slug = files[0].path.split("/")[0];
+    if (slug.endsWith("-")) {
+        fail(`long brief still produced a trailing-hyphen slug: "${slug}"`);
+    } else if (slug !== "a-one-page-site-for-a-neighborhood-bakery") {
+        fail(`long brief slug was "${slug}", expected "a-one-page-site-for-a-neighborhood-bakery"`);
+    } else {
+        ok("long brief slug has no trailing hyphen");
+    }
+} catch (err) {
+    fail(`long brief slug check threw: ${err.message}`);
+}
+
+try {
+    const outDir = mkdtempSync(join(tmpdir(), "clearance-run-"));
+    const briefFile = join(outDir, "brief.txt");
+    writeFileSync(briefFile, BRIEF);
+    const dest = join(outDir, "packaged");
+    const result = spawnSync(process.execPath, [
+        join(repoRoot, "integration/run.mjs"),
+        "--preset",
+        "site",
+        "--brief",
+        briefFile,
+        "--out",
+        dest,
+        "--commit",
+        "CLI packaging check",
+    ], { encoding: "utf8" });
+    if (result.status !== 0) {
+        fail(`CLI exited ${result.status}: ${result.stderr || result.stdout}`);
+    } else {
+        const readme = join(dest, "README.md");
+        const manifestPath = join(dest, "workflow.json");
+        const step = join(dest, "steps/01-perplexity.md");
+        if (!existsSync(readme) || !existsSync(manifestPath) || !existsSync(step)) {
+            fail("CLI did not write README.md, workflow.json, and steps/ into --out");
+        } else {
+            const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+            const readmeText = readFileSync(readme, "utf8");
+            const hasTimestamp = /T\d{2}:\d{2}:\d{2}|[0-9]{4}-[0-9]{2}-[0-9]{2}T/.test(JSON.stringify(manifest));
+            if (hasTimestamp) {
+                fail("CLI manifest includes a timestamp");
+            }
+            if (!readmeText.includes("node integration/run.mjs") || !readmeText.includes("--preset site")) {
+                fail("CLI README is missing a rerun command");
+            } else if (manifest.commit !== "CLI packaging check") {
+                fail("CLI manifest commit label was not stored");
+            } else {
+                ok("CLI writes a timestamp-free package with a rerun command");
+            }
+        }
+    }
+} catch (err) {
+    fail(`CLI packaging check threw: ${err.message}`);
 }
 
 if (errors.length) {

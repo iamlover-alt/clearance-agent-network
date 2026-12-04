@@ -5,7 +5,7 @@
  * Warns on 403, 429, and TLS/timeouts so vendor flakiness can be
  * reviewed without treating it as a dead link.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,6 +18,23 @@ const urlPattern = /https?:\/\/[^\s)\]<>"'`,]+/g;
 
 function cleanUrl(raw) {
     return raw.replace(/[.,;:]+$/, "");
+}
+
+// $id values use /blob/main/ so they stay stable. A file added in a PR is
+// already in the tree, but github.com/.../blob/main/... 404s until main has
+// it. Treat those as present when the path exists in this checkout.
+function inTreePath(url) {
+    const patterns = [
+        /^https:\/\/github\.com\/iamlover-alt\/clearance-agent-network\/(?:blob|tree)\/[^/]+\/(.+)$/,
+        /^https:\/\/raw\.githubusercontent\.com\/iamlover-alt\/clearance-agent-network\/[^/]+\/(.+)$/,
+    ];
+    for (const pattern of patterns) {
+        const match = url.match(pattern);
+        if (match) {
+            return match[1];
+        }
+    }
+    return null;
 }
 
 function addUrl(map, url, source) {
@@ -51,6 +68,7 @@ function collectUrls() {
         "docs/CI.md",
         "integration/INTEGRATION.md",
         "integration/schema.json",
+        "integration/run-result.schema.json",
         "integration/package.json",
     ];
     for (const rel of extraFiles) {
@@ -154,11 +172,17 @@ const healthy = [];
 
 for (const [url, sources] of [...urls.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
     const result = await probe(url);
-    const bucket = classify(result);
+    let bucket = classify(result);
+    const localPath = inTreePath(url);
+    if (bucket === "dead" && localPath && existsSync(join(root, localPath))) {
+        bucket = "ok";
+        result.note = "present in this checkout; not on the default branch yet";
+    }
     const from = [...sources].join(", ");
     const where = result.finalUrl && result.finalUrl !== url ? ` -> ${result.finalUrl}` : "";
     const detail = result.error ? ` ${result.error}` : "";
-    const line = `${bucket === "ok" ? "ok" : bucket}  ${result.used} ${result.status} ${url}${where}  (${from})${detail}`;
+    const note = result.note ? `  [${result.note}]` : "";
+    const line = `${bucket === "ok" ? "ok" : bucket}  ${result.used} ${result.status} ${url}${where}  (${from})${detail}${note}`;
     if (bucket === "ok") {
         healthy.push({ url, result, from });
         console.log(line);

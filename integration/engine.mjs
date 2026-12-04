@@ -1,4 +1,59 @@
 import { AGENT_BY_ID, AGENTS, LANE_LABEL } from "./agents.mjs";
+
+export const MAX_AGENTS = 8;
+
+export class RunError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "RunError";
+    }
+}
+
+function typeName(value) {
+    if (value === null) {
+        return "null";
+    }
+    return typeof value;
+}
+
+export function handoffSaysStop(handoff) {
+    if (typeof handoff !== "string") {
+        return false;
+    }
+    const first = handoff.trim().split(/\r?\n/, 1)[0].trim();
+    return first.toLowerCase() === "stop";
+}
+
+function requireBrief(brief) {
+    if (typeof brief !== "string") {
+        throw new RunError(`brief must be a non-empty string, got ${typeName(brief)}`);
+    }
+    if (!brief.trim()) {
+        throw new RunError("brief must be a non-empty string");
+    }
+    return brief;
+}
+
+function requireIds(ids, lookup = AGENT_BY_ID) {
+    if (!Array.isArray(ids)) {
+        throw new RunError(`agentIds must be an array of 1 to ${MAX_AGENTS} catalog ids, got ${typeName(ids)}`);
+    }
+    if (ids.length < 1) {
+        throw new RunError("agentIds must include at least one catalog id");
+    }
+    if (ids.length > MAX_AGENTS) {
+        throw new RunError(`agentIds can include at most ${MAX_AGENTS} agents (schema cap), got ${ids.length}`);
+    }
+    if (ids.some((id) => typeof id !== "string" || !id.trim())) {
+        throw new RunError("each agent id must be a non-empty string");
+    }
+    const unknown = ids.filter((id) => !lookup[id]);
+    if (unknown.length) {
+        throw new RunError(`unknown agent id(s): ${unknown.join(", ")}`);
+    }
+    return ids;
+}
+
 const clip = (value, max = 180) => {
     const clean = value.replace(/\s+/g, " ").trim();
     if (clean.length <= max)
@@ -269,72 +324,118 @@ function voice(agent, brief, prior) {
         sections: [
             { heading: "Job", body: agent.blurb },
             { heading: "Context", body: from },
+            { heading: "Pass forward", body: `Notes on ${topic} from ${agent.name}.` },
         ],
     };
 }
-export function runChain(ids, brief) {
+export function runChain(ids, brief, options = {}) {
+    const lookup = options.agentById ?? AGENT_BY_ID;
+    const render = options.render ?? voice;
+    const cleanBrief = requireBrief(brief);
+    const list = requireIds(ids, lookup);
     const artifacts = [];
-    for (const id of ids) {
-        const agent = AGENT_BY_ID[id];
-        if (!agent)
-            continue;
+    let stopped = false;
+    let stoppedAt = null;
+    for (const id of list) {
+        const agent = lookup[id];
         const prior = artifacts[artifacts.length - 1] ?? null;
-        const made = voice(agent, brief, prior);
+        const made = render(agent, cleanBrief, prior);
+        const handoff = typeof made?.handoff === "string" ? made.handoff : "";
+        const sections = Array.isArray(made?.sections) ? made.sections : [];
         artifacts.push({
             agentId: id,
             title: `${agent.name} · ${agent.delivers}`,
-            summary: made.sections.map((section) => section.body).join(" "),
-            handoff: made.handoff,
-            sections: made.sections,
+            summary: sections.map((section) => section.body).join(" "),
+            handoff,
+            sections,
+            requiresConsent: Boolean(agent.requiresConsent),
         });
+        if (handoffSaysStop(handoff)) {
+            stopped = true;
+            stoppedAt = id;
+            break;
+        }
     }
+    artifacts.stopped = stopped;
+    artifacts.stoppedAt = stoppedAt;
     return artifacts;
 }
 function slug(brief) {
     const base = brief
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-        .slice(0, 42);
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 42)
+        .replace(/-+$/g, "");
     return base || "untitled-run";
 }
-export function buildRepo(brief, ids, artifacts, message) {
-    const name = slug(brief);
-    const chain = ids
+export function buildRepo(brief, ids, artifacts, message, options = {}) {
+    const cleanBrief = requireBrief(brief);
+    const list = requireIds(ids);
+    if (!Array.isArray(artifacts)) {
+        throw new RunError("artifacts must be an array of runChain results");
+    }
+    const commit = typeof message === "string" && message.trim()
+        ? message.trim()
+        : "Run from Clearance.";
+    const nest = options.nest !== false;
+    const name = slug(cleanBrief);
+    const prefix = nest ? `${name}/` : "";
+    const chain = list
         .map((id, index) => {
         const agent = AGENT_BY_ID[id];
         return agent ? `${index + 1}. ${agent.name} (${agent.host}) — ${agent.delivers}` : "";
     })
         .filter(Boolean)
         .join("\n");
-    const readme = `# ${clip(brief, 72)}
+    const consentIds = list.filter((id) => AGENT_BY_ID[id]?.requiresConsent);
+    const consentLine = consentIds.length
+        ? `\nDesks that require consent before a person uses the vendor: ${consentIds.map((id) => AGENT_BY_ID[id].name).join(", ")}. This run only writes handoffs; it does not call those products or act on anyone's behalf.\n`
+        : "";
+    const stoppedLine = options.stoppedAt
+        ? `\nThe chain stopped after ${AGENT_BY_ID[options.stoppedAt]?.name ?? options.stoppedAt} because that desk's handoff was "stop". Later desks did not run.\n`
+        : "";
+    const rerun = typeof options.rerun === "string" && options.rerun.trim()
 
-Cleared by the Clearance agent network. This folder is one run: a brief, an ordered chain of legal tools, and the handoff each agent left for the next.
+        ? `\n## Rerun\n\n\`\`\`bash\n${options.rerun.trim()}\n\`\`\`\n`
+        : "";
+    const readme = `# ${clip(cleanBrief, 72)}
+
+This folder is one run of the Clearance agent network: a brief, an ordered chain of creative tools, and the handoff each agent left for the next.
 
 ## Chain
 
 ${chain || "No agents selected."}
-
+${consentLine}${stoppedLine}${rerun}
 ## Commit
 
-${message.trim() || "Run from Clearance."}
+${commit}
 
 Each step links to the vendor. Clearance does not call those products for you, and it does not imitate a person who did not agree.
 `;
     const workflow = {
         name,
-        brief: brief.trim(),
-        commit: message.trim(),
-        agents: ids.map((id) => {
+        brief: cleanBrief,
+        commit,
+        ...(options.stoppedAt ? { stoppedAt: options.stoppedAt } : {}),
+        agents: list.map((id) => {
             const agent = AGENT_BY_ID[id];
-            return agent
-                ? { id: agent.id, name: agent.name, host: agent.host, url: agent.url, lane: agent.lane }
-                : { id };
+            const entry = {
+                id: agent.id,
+                name: agent.name,
+                host: agent.host,
+                url: agent.url,
+                lane: agent.lane,
+            };
+            if (agent.requiresConsent) {
+                entry.requiresConsent = true;
+            }
+            return entry;
         }),
     };
     const files = [
-        { path: `${name}/README.md`, content: readme },
-        { path: `${name}/workflow.json`, content: `${JSON.stringify(workflow, null, 2)}\n` },
+        { path: `${prefix}README.md`, content: readme },
+        { path: `${prefix}workflow.json`, content: `${JSON.stringify(workflow, null, 2)}\n` },
     ];
     artifacts.forEach((artifact, index) => {
         const agent = AGENT_BY_ID[artifact.agentId];
@@ -348,26 +449,34 @@ Each step links to the vendor. Clearance does not call those products for you, a
             "",
             agent.url,
             "",
+            agent.requiresConsent ? "Requires consent before this vendor is used." : "",
+            agent.requiresConsent ? "" : null,
             artifact.handoff,
             "",
             ...artifact.sections.flatMap((section) => [`## ${section.heading}`, "", section.body, ""]),
-        ].join("\n");
-        files.push({ path: `${name}/steps/${order}-${agent.id}.md`, content: `${body}\n` });
+        ].filter((line) => line !== null).join("\n");
+        files.push({ path: `${prefix}steps/${order}-${agent.id}.md`, content: `${body}\n` });
     });
     return files;
 }
 export function catalogFile() {
     return {
         path: "catalog/agents.json",
-        content: `${JSON.stringify(AGENTS.map((agent) => ({
-            n: agent.n,
-            id: agent.id,
-            name: agent.name,
-            host: agent.host,
-            url: agent.url,
-            lane: agent.lane,
-            delivers: agent.delivers,
-            blurb: agent.blurb,
-        })), null, 2)}\n`,
+        content: `${JSON.stringify(AGENTS.map((agent) => {
+            const row = {
+                n: agent.n,
+                id: agent.id,
+                name: agent.name,
+                host: agent.host,
+                url: agent.url,
+                lane: agent.lane,
+                delivers: agent.delivers,
+                blurb: agent.blurb,
+            };
+            if (agent.requiresConsent) {
+                row.requiresConsent = true;
+            }
+            return row;
+        }), null, 2)}\n`,
     };
 }
