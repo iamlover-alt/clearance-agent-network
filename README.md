@@ -1,3 +1,5 @@
+<img src="brand/mark.svg" alt="Clearance mark" width="64" height="64">
+
 # Clearance
 
 Agent network for thirty creative tools. A company integrates the module in [`integration/`](integration/). The console composes a chain and packages a run. This repository is the contract those systems share.
