@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Clearance</title>
+  <desc id="desc">Agent network. 30 desks. 6 presets.</desc>
+  <rect width="1200" height="630" fill="#0c0d0b"/>
+  <g transform="translate(176 107) scale(0.8125)">
+    <line x1="64" y1="150" x2="448" y2="150" stroke="#c6f54e" stroke-width="12" stroke-linecap="butt"/>
+    <g fill="none" stroke="#f3eee4" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter">
+      <line x1="118" y1="150" x2="48" y2="292"/>
+      <line x1="118" y1="150" x2="188" y2="292"/>
+      <polygon points="48,292 188,292 118,390"/>
+      <line x1="394" y1="150" x2="324" y2="292"/>
+      <line x1="394" y1="150" x2="464" y2="292"/>
+      <polygon points="324,292 464,292 394,390"/>
+      <line x1="256" y1="180" x2="256" y2="400"/>
+      <line x1="168" y1="400" x2="344" y2="400"/>
+    </g>
+    <circle cx="256" cy="150" r="26" fill="#0c0d0b" stroke="#f3eee4" stroke-width="12"/>
+  </g>
+  <text x="624" y="308" fill="#f3eee4" font-family="Georgia, 'Times New Roman', Times, serif" font-size="90" letter-spacing="2">Clearance</text>
+  <line x1="624" y1="336" x2="744" y2="336" stroke="#f3eee4" stroke-width="2"/>
+  <text x="624" y="378" fill="#9a9386" font-family="Georgia, 'Times New Roman', Times, serif" font-size="24">Agent network · 30 desks · 6 presets</text>
+</svg>
