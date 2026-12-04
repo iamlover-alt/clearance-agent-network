@@ -283,8 +283,8 @@
     "n": 29,
     "id": "jasper",
     "name": "Jasper",
-    "host": "jasper.ai/free",
-    "url": "https://www.jasper.ai/free",
+    "host": "jasper.ai",
+    "url": "https://www.jasper.ai",
     "lane": "words",
     "delivers": "Draft pass",
     "blurb": "A writing desk with a free tier that covers a day’s drafts."

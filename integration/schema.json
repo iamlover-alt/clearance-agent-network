@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/iamlover-alt/clearance-agent-network/integration/schema.json",
+  "$id": "https://github.com/iamlover-alt/clearance-agent-network/blob/main/integration/schema.json",
   "title": "ClearanceRun",
   "type": "object",
   "additionalProperties": false,
